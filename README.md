@@ -43,6 +43,16 @@ docs/        design notes
 
 ## Changelog
 
+### 2026-12-23 프리뷰 XSS 수정, 표 지원, 보안 헤더
+- 프리뷰 XSS 수정: 따옴표를 escape 하지 않아 `![x](x"onerror="alert(1))` 가 `onerror` 속성이 붙은 이미지로 그려졌고, `[x](javascript:...)` 링크도 그대로 나갔다. 이제 따옴표까지 escape 하고, 링크와 이미지 주소는 http, https, mailto, 상대 경로만 남긴다(그 밖은 `#`). 새 창 링크에 `rel="noopener noreferrer"`
+- GitHub 표 문법(`| a | b |` + `|---|---|`, 앞뒤 `|` 생략, `\|`, 정렬) 프리뷰 지원. Projects 위젯이 표인데 프리뷰에서는 글자로 나오던 것을 고쳤다
+- 인라인 변환 순서 수정: 주소 안의 `*b*` 가 `<em>` 으로 바뀌어 이미지 주소가 깨졌고, 백틱 안의 이미지 문법이 실제 이미지로 그려졌다. 배지 링크(`[![badge](src)](href)`)도 이제 그려진다
+- 코드블록 자리표시자에 쓰던 NUL 문자를 소스에서 escape 로 바꿨다(파일이 바이너리로 잡혀 diff 가 안 보였다)
+- GitHub 아이디 칸은 영문, 숫자, 하이픈 39자만 받는다(위젯 URL 쿼리가 깨지지 않게)
+- `localStorage` 예외(사생활 보호 모드, 용량 초과)에서도 편집기가 멈추지 않는다
+- `vercel.json` 에 CSP(`script-src 'self'`, 위젯 이미지용 `img-src https:`), `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` 추가
+- GitHub Actions 로 `npm test`, `npm run build` 실행. 마크다운 변환기 테스트 추가
+
 ### 2026-07-13 — 에디터 UX 개선 + dead code 정리
 - **커서 인식 서식**: 툴바 버튼이 항상 문서 끝에 붙던 것 → 선택 영역 감싸기(B/I/코드/링크) + 커서 위치 블록 삽입(H1/H2/목록/위젯)
 - **자동저장**: localStorage에 초안·아이디 저장 → 새로고침해도 유지
