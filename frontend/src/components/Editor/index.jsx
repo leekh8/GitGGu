@@ -67,15 +67,33 @@ const DEFAULT_MD = `# 👋 Hi, I'm YOUR_NAME
 const MD_KEY = "gitggu-markdown";
 const USER_KEY = "gitggu-user";
 
+// 사생활 보호 모드, 저장 공간 초과에서 localStorage 가 던져도 편집기는 계속 돈다.
+const readStored = (key) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+const writeStored = (key, value) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {}
+};
+
+// GitHub 아이디는 영문, 숫자, 하이픈 39자까지다. 그 밖의 글자(&, ?, 공백, 괄호)를 받으면
+// 위젯 URL 의 쿼리나 마크다운 링크 문법이 깨진다.
+export const toGithubId = (value) => String(value).replace(/[^A-Za-z0-9-]/g, "").slice(0, 39);
+
 export default function Editor() {
-  const [md, setMd] = useState(() => localStorage.getItem(MD_KEY) ?? DEFAULT_MD);
-  const [user, setUser] = useState(() => localStorage.getItem(USER_KEY) ?? "");
+  const [md, setMd] = useState(() => readStored(MD_KEY) ?? DEFAULT_MD);
+  const [user, setUser] = useState(() => toGithubId(readStored(USER_KEY) ?? ""));
   const [copied, setCopied] = useState(false);
   const [tab, setTab] = useState("edit"); // "edit" | "preview" (모바일 전용)
   const taRef = useRef(null);
 
-  useEffect(() => localStorage.setItem(MD_KEY, md), [md]);
-  useEffect(() => localStorage.setItem(USER_KEY, user), [user]);
+  useEffect(() => writeStored(MD_KEY, md), [md]);
+  useEffect(() => writeStored(USER_KEY, user), [user]);
 
   const fillUser = (s) =>
     user ? s.replaceAll("YOUR_ID", user).replaceAll("YOUR_NAME", user) : s;
@@ -181,7 +199,7 @@ export default function Editor() {
           <span>@</span>
           <input
             value={user}
-            onChange={(e) => setUser(e.target.value.trim())}
+            onChange={(e) => setUser(toGithubId(e.target.value))}
             onBlur={applyUserToDoc}
             onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
             placeholder="GitHub 아이디"
